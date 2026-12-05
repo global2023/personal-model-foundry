@@ -1,0 +1,6 @@
+gradio
+spaces
+transformers
+torch
+peft
+bitsandbytes

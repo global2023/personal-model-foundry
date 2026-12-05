@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<title>Personal Model Foundry · 家庭模型铸造厂</title>
+<style>
+  :root {
+    --bg:#f6f8fa; --card:#ffffff; --raised:#eef1f4;
+    --fg:#1f2328; --secondary:#57606a; --muted:#6e7781;
+    --line:rgba(31,35,40,.10);
+    --accent:#0969da; --accent-fg:#ffffff; --accent-soft:rgba(9,105,218,.08);
+    --up:#1a7f37; --auth:#9a6700; --warn:#cf222e;
+    --bar:rgba(31,35,40,.22);
+    --shadow:0 1px 2px rgba(31,35,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0d1117; --card:#161b22; --raised:#1c2129;
+      --fg:#e6edf3; --secondary:#9198a1; --muted:#7d8590;
+      --line:rgba(230,237,243,.12);
+      --accent:#4493f8; --accent-fg:#0d1117; --accent-soft:rgba(68,147,248,.12);
+      --up:#3fb950; --auth:#d29922; --warn:#f85149;
+      --bar:rgba(230,237,243,.24);
+      --shadow:none;
+    }
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; background:var(--bg); color:var(--fg);
+    font:14px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  code, .path {
+    background:var(--raised); border:1px solid var(--line); border-radius:6px;
+    padding:2px 8px; font-size:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    overflow-wrap:anywhere;
+  }
+  header { max-width:1080px; margin:0 auto; padding:32px 24px 0; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .back { font-size:13px; color:var(--secondary); }
+  .back:hover { color:var(--accent); text-decoration:none; }
+  .stamp { font-size:12px; color:var(--muted); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-variant-numeric:tabular-nums; }
+  h1 { font-size:28px; line-height:1.2; font-weight:500; margin:20px 0 4px; letter-spacing:0; }
+  .sub { color:var(--secondary); font-size:13px; max-width:80ch; }
+  main { max-width:1080px; margin:0 auto; padding:24px 24px 40px; display:grid; gap:16px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; box-shadow:var(--shadow); min-width:0; }
+  h2 { font-size:16px; line-height:1.4; margin:0 0 12px; font-weight:500; }
+  h3 { font-size:14px; line-height:1.4; margin:16px 0 4px; font-weight:500; }
+  p { margin:8px 0; }
+  .note { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:12px 16px; font-size:13px; color:var(--secondary); }
+  .note b { color:var(--fg); font-weight:600; }
+  .note.tight { margin:12px 0 0; }
+  .note.warn { border-left:3px solid var(--warn); }
+  .note.ok { border-left:3px solid var(--up); }
+  .ok { color:var(--up); font-weight:500; }
+  .warn { color:var(--warn); font-weight:500; }
+  .muted { color:var(--muted); }
+  ul, ol { margin:4px 0 4px 1.25em; padding:0; }
+  li { margin:2px 0; }
+  ul li::marker { color:var(--muted); }
+  ol li::marker { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .tablewrap { overflow-x:auto; margin:0 -4px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { border-bottom:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top; }
+  thead th { color:var(--muted); font-weight:500; font-size:12px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  tbody tr:last-child td { border-bottom:0; }
+  tbody tr:hover { background:var(--raised); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .grid-2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(400px, 1fr)); gap:16px; }
+  .grid-3 { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:12px; }
+  .pipeline { background:var(--raised); border:1px solid var(--line); border-radius:10px; padding:16px; margin:12px 0; }
+  .pipeline svg { width:100%; height:auto; display:block; }
+  .tag { display:inline-block; background:var(--accent-soft); color:var(--accent); border:1px solid var(--accent); border-radius:999px; padding:1px 8px; font-size:11px; font-weight:500; margin:2px 4px 2px 0; }
+  .tag.warn { background:rgba(207,34,46,.08); color:var(--warn); border-color:var(--warn); }
+  .tag.ok { background:rgba(26,127,55,.08); color:var(--up); border-color:var(--up); }
+  .tag.auth { background:rgba(154,103,0,.08); color:var(--auth); border-color:var(--auth); }
+  .kv { display:grid; grid-template-columns:120px minmax(0,1fr); gap:8px 12px; font-size:13px; }
+  .kv dt { color:var(--secondary); font-size:12px; }
+  .kv dd { margin:0; }
+
+  footer { max-width:1080px; margin:0 auto; padding:0 24px 32px; color:var(--muted); font-size:12px; line-height:1.7; border-top:1px solid var(--line); padding-top:16px; }
+  @media (max-width:720px) {
+    header { padding:20px 16px 0; }
+    main { padding:16px 16px 32px; }
+    footer { padding:16px 16px 24px; }
+    section { padding:16px; }
+    h1 { font-size:24px; }
+    .grid-2 { grid-template-columns:1fr; }
+    .kv { grid-template-columns:100px minmax(0,1fr); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <a class="back" href="/">← 服务目录</a>
+    <span class="stamp">家庭实验室 · 知识库</span>
+  </div>
+  <h1>Personal Model Foundry</h1>
+  <div class="sub">从数据到变现：家庭实验室的模型训练、服务部署与商业化路径。</div>
+</header>
+<main>
+
+<!-- 00 · Pipeline 总览 -->
+<section>
+  <h2>Pipeline 总览</h2>
+  <div class="pipeline">
+    <svg viewBox="0 0 1000 180" xmlns="http://www.w3.org/2000/svg">
+      <!-- 背景 -->
+      <rect x="0" y="0" width="1000" height="180" fill="none"/>
+      <!-- 阶段框 -->
+      <g font-family="ui-monospace,monospace" font-size="11" text-anchor="middle">
+        <!-- Data -->
+        <rect x="20" y="20" width="160" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="100" y="45" fill="var(--accent)" font-weight="600">DATA</text>
+        <text x="100" y="65" fill="var(--secondary)">预训练语料</text>
+        <text x="100" y="85" fill="var(--secondary)">后训练日志</text>
+        <text x="100" y="105" fill="var(--secondary)">用户行为</text>
+        <text x="100" y="125" fill="var(--secondary)">工具输出</text>
+        <!-- Arrow -->
+        <line x1="180" y1="90" x2="220" y2="90" stroke="var(--muted)" stroke-width="2"/>
+        <polygon points="220,90 210,85 210,95" fill="var(--muted)"/>
+        <!-- Train -->
+        <rect x="220" y="20" width="160" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="300" y="45" fill="var(--accent)" font-weight="600">TRAIN</text>
+        <text x="300" y="65" fill="var(--secondary)">CPT 预训练</text>
+        <text x="300" y="85" fill="var(--secondary)">SFT 监督微调</text>
+        <text x="300" y="105" fill="var(--secondary)">RLHF/DPO</text>
+        <text x="300" y="125" fill="var(--secondary)">评测回归</text>
+        <!-- Arrow -->
+        <line x1="380" y1="90" x2="420" y2="90" stroke="var(--muted)" stroke-width="2"/>
+        <polygon points="420,90 410,85 410,95" fill="var(--muted)"/>
+        <!-- Serve -->
+        <rect x="420" y="20" width="160" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="500" y="45" fill="var(--accent)" font-weight="600">SERVE</text>
+        <text x="500" y="65" fill="var(--secondary)">Ollama</text>
+        <text x="500" y="85" fill="var(--secondary)">llama.cpp</text>
+        <text x="500" y="105" fill="var(--secondary)">LiteLLM</text>
+        <text x="500" y="125" fill="var(--secondary)">vLLM</text>
+        <!-- Arrow -->
+        <line x1="580" y1="90" x2="620" y2="90" stroke="var(--muted)" stroke-width="2"/>
+        <polygon points="620,90 610,85 610,95" fill="var(--muted)"/>
+        <!-- RSI -->
+        <rect x="620" y="20" width="160" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="700" y="45" fill="var(--accent)" font-weight="600">RSI</text>
+        <text x="700" y="65" fill="var(--secondary)">外循环</text>
+        <text x="700" y="85" fill="var(--secondary)">内循环</text>
+        <text x="700" y="105" fill="var(--secondary)">元循环</text>
+        <text x="700" y="125" fill="var(--secondary)">守护进程</text>
+        <!-- Arrow -->
+        <line x1="780" y1="90" x2="820" y2="90" stroke="var(--muted)" stroke-width="2"/>
+        <polygon points="820,90 810,85 810,95" fill="var(--muted)"/>
+        <!-- Monetize -->
+        <rect x="820" y="20" width="160" height="140" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+        <text x="900" y="45" fill="var(--accent)" font-weight="600">MONETIZE</text>
+        <text x="900" y="65" fill="var(--secondary)">MVP 产品</text>
+        <text x="900" y="85" fill="var(--secondary)">付费 API</text>
+        <text x="900" y="105" fill="var(--secondary)">私有部署</text>
+        <text x="900" y="125" fill="var(--secondary)">咨询服务</text>
+      </g>
+    </svg>
+  </div>
+  <p class="note tight"><b>闭环</b>：数据驱动训练，训练产出模型，模型产生使用数据，数据再驱动下一轮训练。变现是这条链的外部出口。</p>
+</section>
+
+<!-- 01 · Hardware 硬件清单 -->
+<section>
+  <h2>Hardware 硬件清单</h2>
+  <p>家庭实验室当前可用硬件与定位（非训练专用，推理为主）：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>节点</th><th>硬件</th><th>显存/内存</th><th>角色</th><th>限制</th></tr></thead>
+    <tbody>
+      <tr><td>Proxmox .10</td><td>多核 CPU + 集成显卡</td><td>系统内存</td><td>虚拟化 / 容器编排</td><td>无独显，训练不可行</td></tr>
+      <tr><td>Ollama .191</td><td>CPU + 可选独显</td><td>共享内存</td><td>本地模型推理</td><td>7B 以下模型流畅</td></tr>
+      <tr><td>llama.cpp .199</td><td>CPU</td><td>系统内存</td><td>GGUF 推理</td><td>量化模型为主</td></tr>
+      <tr><td>TrueNAS .242</td><td>NAS</td><td>ZFS 池</td><td>数据存储 / 备份</td><td>网络 I/O 瓶颈</td></tr>
+      <tr><td>Portal 容器</td><td>LXC 119</td><td>50G 根盘</td><td>门户 / 轻量服务</td><td>无 GPU，训练需外部</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note warn tight"><b>关键约束</b>：当前硬件不适合从零预训练——需要多卡 A100/H100 集群。可行路径：用开源基座模型继续预训练（CPT），或租用云 GPU（RunPod / Lambda / Vast.ai）做短期训练，或只做推理 + 后训练 + RSI。</p>
+</section>
+
+<!-- 02 · Data 数据策略 -->
+<section>
+  <h2>Data 数据策略</h2>
+  <div class="grid-2">
+    <div>
+      <h3>预训练数据（CPT）</h3>
+      <ul>
+        <li><b>来源</b>：个人笔记、邮件归档、聊天记录（需脱敏）、代码仓库、文档。</li>
+        <li><b>格式</b>：纯文本 / Markdown，统一编码 UTF-8，去除 PII。</li>
+        <li><b>规模</b>：CPT 建议 1B-10B tokens；个人数据通常不足，需混合公开数据集（如 C4, The Pile 子集）。</li>
+        <li><b>工具</b>: <code>datasets</code> (HuggingFace)、<code>jsonlines</code>、自定义 Python 脚本。</li>
+        <li><b>验收</b>：数据去重后无重复率 >5%，语言一致性 >95%，PII 扫描通过。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>后训练数据（SFT/RLHF）</h3>
+      <ul>
+        <li><b>来源</b>：每日活动日志、用户反馈、工具调用记录、人工标注。</li>
+        <li><b>格式</b>：对话 JSON（<code>messages</code> 数组），指令-回复对。</li>
+        <li><b>规模</b>：SFT 1k-100k 条；DPO 偏好对 1k-10k 对。</li>
+        <li><b>工具</b>: <code>argilla</code>、<code>label-studio</code>、自定义标注脚本。</li>
+        <li><b>验收</b>：标注一致性 >80%，格式校验 100% 通过，人工抽检 50 条/批。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note tight"><b>隐私</b>：进入训练集的数据必须脱敏——姓名、地址、电话、邮箱、API key 全部清除。用 <code>presidio</code> 或正则扫描，人工复核高风险样本。</p>
+</section>
+
+<!-- 03 · Training 训练流程 -->
+<section>
+  <h2>Training 训练流程</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>阶段</th><th>方法</th><th>工具/命令</th><th>硬件需求</th><th>验收标准</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>CPT</b><br><span class="muted">继续预训练</span></td>
+        <td>在基座模型上继续训练领域数据</td>
+        <td><code>python train.py --base mistral-7b --data custom.txt --epochs 3</code><br>或 <code>axolotl</code> / <code>llama-factory</code></td>
+        <td>1×A100 80GB 或 4×3090</td>
+        <td>loss 下降，perplexity 改善，领域术语准确率提升</td>
+      </tr>
+      <tr>
+        <td><b>SFT</b><br><span class="muted">监督微调</span></td>
+        <td>指令-回复对训练</td>
+        <td><code>llama-factory train --stage sft --dataset custom_sft.json</code></td>
+        <td>1×A100 或 2×3090 (QLoRA)</td>
+        <td>指令遵循准确率 >85%，人工评测胜率 >60%</td>
+      </tr>
+      <tr>
+        <td><b>DPO/RLHF</b><br><span class="muted">偏好对齐</span></td>
+        <td>人类偏好对齐</td>
+        <td><code>python train_dpo.py --model sft_model --data pairs.json</code></td>
+        <td>1×A100 80GB</td>
+        <td>偏好准确率 >70%，无害性指标不退化</td>
+      </tr>
+      <tr>
+        <td><b>Eval</b><br><span class="muted">评测回归</span></td>
+        <td>自动化基准测试</td>
+        <td><code>lm-eval-harness --model hf --model_args pretrained=path</code></td>
+        <td>CPU 或 1×GPU</td>
+        <td>MMLU/HellaSwag 等基准不低于基座 95%</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note tight"><b>云 GPU</b>：RunPod（按小时计费，社区镜像丰富）、Lambda Labs（按需 H100）、Vast.ai（竞价实例最便宜）。7B QLoRA 约 $2-5/小时，训练前估算：<code>时长(小时) × GPU单价</code>。</p>
+</section>
+
+<!-- 04 · Serving 服务栈 -->
+<section>
+  <h2>Serving 服务栈</h2>
+  <div class="grid-3">
+    <div>
+      <h3>本地推理</h3>
+      <ul>
+        <li><b>Ollama</b>：最易用，<code>ollama run model_name</code>，自动下载 GGUF。</li>
+        <li><b>llama.cpp</b>：性能最优，<code>./main -m model.gguf -p "prompt"</code>，支持 GPU offload。</li>
+        <li><b>LiteLLM</b>：统一 API 网关，<code>litellm --model ollama/model --port 4000</code>。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>生产推理</h3>
+      <ul>
+        <li><b>vLLM</b>：高吞吐，<code>python -m vllm.entrypoints.openai.api_server --model path</code>。</li>
+        <li><b>TGI</b> (Text Generation Inference)：HuggingFace 官方，容器化部署。</li>
+        <li><b>TensorRT-LLM</b>：NVIDIA 优化，需编译引擎。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>编排与代理</h3>
+      <ul>
+        <li><b>Agent Orchestrator</b> (:8098)：多 Agent 编排，LiteLLM 后端。</li>
+        <li><b>Open WebUI</b> (:8080)：聊天前端，支持多模型切换。</li>
+        <li><b>OpenCode</b> (:8787)：编码 Agent，可接入自定义模型。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note tight"><b>推荐组合</b>：本地开发 Ollama + Open WebUI，生产 API vLLM + LiteLLM 网关，Agent 场景 Orchestrator + LiteLLM。</p>
+</section>
+
+<!-- 05 · RSI 递归自我改进 -->
+<section>
+  <h2>RSI 递归自我改进</h2>
+  <p>RSI（Recursive Self-Improvement）是让模型/系统自我迭代改进的框架。家庭实验室可分三层实现：</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>层级</th><th>目标</th><th>实现方式</th><th>工具/代码</th><th>验收</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>外循环</b><br><span class="muted">Outer Loop</span></td>
+        <td>系统级优化：Prompt、工具选择、架构调整</td>
+        <td>Agent Orchestrator 自动改进 Prompt；A/B 测试不同 Agent 配置</td>
+        <td>Orchestrator (:8098) + 自定义评估脚本</td>
+        <td>任务成功率提升 >10%</td>
+      </tr>
+      <tr>
+        <td><b>内循环</b><br><span class="muted">Inner Loop</span></td>
+        <td>模型级优化：权重更新、超参调整</td>
+        <td>RSI Lab (:8099) 遗传编程内循环；自动解锁算子、调整超参数</td>
+        <td>RSI Lab 演示代码 + 自定义 GP 脚本</td>
+        <td>解题能力提升，收敛速度加快</td>
+      </tr>
+      <tr>
+        <td><b>元循环</b><br><span class="muted">Meta Loop</span></td>
+        <td>改进改进过程本身：学习算法优化</td>
+        <td>记录每次训练/推理结果 → 分析失败模式 → 调整数据/超参/架构</td>
+        <td>MLflow / W&B + 自定义分析脚本</td>
+        <td>迭代周期缩短，人工干预减少</td>
+      </tr>
+      <tr>
+        <td><b>守护进程</b><br><span class="muted">Daemon</span></td>
+        <td>持续运行，自动触发改进</td>
+        <td>定时任务：每日数据收集 → 每周微调 → 每月评测</td>
+        <td>cron / systemd timer + 脚本</td>
+        <td>无人值守运行 30 天无崩溃</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note warn tight"><b>风险控制</b>：RSI 可能导致模型退化或不可预测行为。保留基座模型备份，每次更新后运行回归测试，设置性能下限（低于则回滚），关键决策由人类审核。</p>
+</section>
+
+<!-- 06 · Monetize 变现路径 -->
+<section>
+  <h2>Monetize 变现路径</h2>
+  <div class="grid-2">
+    <div>
+      <h3>MVP 产品（最小可行产品）</h3>
+      <ul>
+        <li><b>私有聊天机器人</b>：基于家庭数据的定制助手，通过 Open WebUI 访问。</li>
+        <li><b>文档问答 API</b>：上传 PDF/文档，返回答案。技术栈：LlamaIndex + vLLM。</li>
+        <li><b>代码助手</b>：针对特定框架/语言的代码补全。技术栈：Continue.dev + 本地模型。</li>
+        <li><b>数据分析 Agent</b>：自然语言查询数据库/日志。技术栈：LangChain + SQL Agent。</li>
+      </ul>
+      <p class="note tight"><b>定价</b>：MVP 阶段免费或 $5-20/月，验证需求后再提价。</p>
+    </div>
+    <div>
+      <h3>商业模式</h3>
+      <ul>
+        <li><b>付费 API</b>：按 token 计费，LiteLLM 网关 + Stripe 计费。</li>
+        <li><b>私有部署</b>：为企业部署定制模型，一次性 $5k-50k + 年维护费。</li>
+        <li><b>咨询服务</b>：帮助企业搭建家庭实验室式 AI 基础设施，$100-300/小时。</li>
+        <li><b>数据产品</b>：脱敏后的领域数据集出售（需法律审查）。</li>
+        <li><b>SaaS 订阅</b>：多租户架构，月费 $10-100/用户。</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note tight"><b>合规</b>：变现前确认训练数据版权与许可、输出内容责任归属、隐私政策、出口管制（如适用）。</p>
+</section>
+
+<!-- 07 · Commercialize 商业化清单 -->
+<section>
+  <h2>Commercialize 商业化清单</h2>
+  <p>从家庭实验室到商业产品的完整检查清单：</p>
+  <div class="grid-2">
+    <div>
+      <h3>技术准备</h3>
+      <ul>
+        <li>模型权重格式标准化（GGUF / SafeTensors）</li>
+        <li>推理服务容器化（Docker / Kubernetes）</li>
+        <li>API 网关与计费集成（LiteLLM + Stripe）</li>
+        <li>监控与日志（Prometheus + Grafana）</li>
+        <li>回归测试套件（自动化评测）</li>
+        <li>数据备份与灾备（TrueNAS + 云备份）</li>
+      </ul>
+    </div>
+    <div>
+      <h3>商业准备</h3>
+      <ul>
+        <li>明确目标客户（个人 / 中小企业 / 大企业）</li>
+        <li>定价模型验证（成本 + 利润分析）</li>
+        <li>法律审查（隐私 / 版权 / 出口管制）</li>
+        <li>用户协议与隐私政策</li>
+        <li>客户支持流程（FAQ / 工单系统）</li>
+        <li>收入渠道（Stripe / PayPal / 银行转账）</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note ok tight"><b>里程碑</b>：内部测试 1 个月 → 邀请制 Beta 3 个月 → 公开付费 → 规模化。每阶段设置明确指标（用户数、收入、留存率）。</p>
+</section>
+
+<!-- 08 · 快速命令参考 -->
+<section>
+  <h2>快速命令参考</h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>任务</th><th>命令</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>启动 Ollama</td><td><code>ollama serve</code></td><td>默认端口 11434</td></tr>
+      <tr><td>拉取模型</td><td><code>ollama pull llama3.2</code></td><td>自动下载 GGUF</td></tr>
+      <tr><td>llama.cpp 推理</td><td><code>./main -m model.gguf -p "Hello" -n 128</code></td><td>-n 为生成 token 数</td></tr>
+      <tr><td>LiteLLM 启动</td><td><code>litellm --model ollama/llama3.2 --port 4000</code></td><td>OpenAI 兼容 API</td></tr>
+      <tr><td>llama-factory SFT</td><td><code>llama-factory-cli train --stage sft --model_name_or_path path --dataset custom</code></td><td>需配置文件</td></tr>
+      <tr><td>vLLM 服务</td><td><code>python -m vllm.entrypoints.openai.api_server --model path --port 8000</code></td><td>高吞吐推理</td></tr>
+      <tr><td>数据脱敏</td><td><code>python -c "from presidio_analyzer import AnalyzerEngine; ..."</code></td><td>需安装 presidio</td></tr>
+      <tr><td>评测</td><td><code>lm-eval --model hf --model_args pretrained=path --tasks mmlu</code></td><td>lm-eval-harness</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- 09 · 参考资料 -->
+<section>
+  <h2>参考资料</h2>
+  <div class="grid-2">
+    <div>
+      <h3>开源工具</h3>
+      <ul>
+        <li><a href="https://github.com/ollama/ollama" target="_blank">Ollama</a> - 本地模型运行器</li>
+        <li><a href="https://github.com/ggerganov/llama.cpp" target="_blank">llama.cpp</a> - 高效 GGUF 推理</li>
+        <li><a href="https://github.com/BerriAI/litellm" target="_blank">LiteLLM</a> - 统一 LLM API 网关</li>
+        <li><a href="https://github.com/vllm-project/vllm" target="_blank">vLLM</a> - 高吞吐推理引擎</li>
+        <li><a href="https://github.com/hiyouga/LLaMA-Factory" target="_blank">LLaMA-Factory</a> - 统一微调框架</li>
+        <li><a href="https://github.com/OpenAccessAI/axolotl" target="_blank">Axolotl</a> - 简化微调工具</li>
+      </ul>
+    </div>
+    <div>
+      <h3>数据集与基准</h3>
+      <ul>
+        <li><a href="https://huggingface.co/datasets" target="_blank">HuggingFace Datasets</a> - 公开数据集</li>
+        <li><a href="https://github.com/EleutherAI/lm-evaluation-harness" target="_blank">lm-eval-harness</a> - 评测框架</li>
+        <li><a href="https://github.com/argilla-io/argilla" target="_blank">Argilla</a> - 数据标注平台</li>
+        <li><a href="https://github.com/microsoft/presidio" target="_blank">Presidio</a> - PII 检测与脱敏</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note tight"><b>云 GPU</b>：<a href="https://www.runpod.io" target="_blank">RunPod</a> · <a href="https://lambdalabs.com" target="_blank">Lambda Labs</a> · <a href="https://vast.ai" target="_blank">Vast.ai</a></p>
+</section>
+
+</main>
+<footer>
+  家庭实验室内部知识库，记录模型训练、服务部署与商业化的技术方案和命令参考。<br>
+  最后更新：2026-12-06 · 基于当前硬件（Proxmox · Ollama · llama.cpp · TrueNAS · LiteLLM · Orchestrator · RSI Lab）
+</footer>
+</body>
+</html>
