@@ -256,6 +256,74 @@
   <p class="note tight"><b>云 GPU</b>：RunPod（按小时计费，社区镜像丰富）、Lambda Labs（按需 H100）、Vast.ai（竞价实例最便宜）。7B QLoRA 约 $2-5/小时，训练前估算：<code>时长(小时) × GPU单价</code>。</p>
 </section>
 
+<!-- Expert models -->
+<section id="expert-models">
+  <h2>专家思考模型与争议</h2>
+  <p>这条 workflow（数据 → CPT → SFT → DPO → Eval → Deploy）可以用三种常见思考模型来理解。下面的观点用于指导实验取舍，不是定论。</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>思考模型</th><th>代表脉络</th><th>核心判断</th><th>对本 demo 的含义</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>预训练是压缩，后训练是对齐</b></td>
+        <td>Andrej Karpathy（State of GPT）、主流后训练实践</td>
+        <td>CPT/预训练学习知识与分布；SFT 学任务格式与指令遵循；DPO/RLHF 学偏好边界。三阶段解决不同问题。</td>
+        <td>135M 小模型上三阶段分工很明显：CPT 给领域分布，SFT 给回答形状，DPO 只做小幅偏好修正。</td>
+      </tr>
+      <tr>
+        <td><b>数据质量优先于算法花活</b></td>
+        <td>Llama/phi 数据路线、Nathan Lambert（RLHF Book）讨论</td>
+        <td>多数失败来自数据不一致、噪声偏好、评测错配，而不是训练算法不够新。小模型尤其吃数据质量。</td>
+        <td>demo 里的合成偏好对只用于跑通流程；生产效果取决于真实、高质量、一致的 SFT/DPO 数据。</td>
+      </tr>
+      <tr>
+        <td><b>缩放律与预算约束</b></td>
+        <td>Chinchilla（Hoffmann et al.）、Kaplan scaling law</td>
+        <td>先算参数、token、算力是否匹配；评测必须对应目标任务，否则会优化错方向。</td>
+        <td>0.1B token + 135M 参数适合验证流程和领域适配，不应期待通用能力跃迁。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>争议最大的 3 个观点</h3>
+  <ul>
+    <li><b>SFT 是否已经够用，DPO/RLHF 是否必须？</b> 支持方认为偏好优化能修正 SFT 学不到的“更好/更差”边界；反对方认为高质量 SFT 覆盖大部分收益，DPO 在小数据上容易拟合噪声偏好。实践判断：先把 SFT 数据做干净，有可靠偏好数据再上 DPO。</li>
+    <li><b>偏好优化是在对齐，还是在学习评分者偏好？</b> 支持方认为它能提升有用性与安全性；批评方指出模型可能学会讨好评审（更长、更自信、更顺滑）而非更真实（Goodhart / sycophancy 风险）。实践判断：偏好对必须是同一 prompt 下有意义的好坏对比，不能用截断文本当真实信号。</li>
+    <li><b>小模型自训/CPT 值不值，还是直接用大基座？</b> 自训派强调私有部署、成本、延迟和领域可控；反对派认为多数团队的数据与工程成本高于直接调用强基座，小模型天花板低。实践判断：用任务指标验收（准确率、拒答率、延迟、成本），不要用主观“像 ChatGPT”判断。</li>
+  </ul>
+
+  <h3>观点日志（持续更新）</h3>
+  <p class="note tight">记录值得关注的专家观点与争议。每条标注日期与来源类型；只记可验证的公开观点，不写臆测。</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>日期</th><th>主题</th><th>观点/争议</th><th>实践含义</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>2026-12-06</td>
+        <td>后训练数据</td>
+        <td>共识增强：高质量、任务一致的 SFT 数据通常比“先堆 DPO”更稳；争议在于小模型上 DPO 的边际收益是否稳定。</td>
+        <td>先做可评测的 SFT 基线，再决定是否引入 DPO。</td>
+      </tr>
+      <tr>
+        <td>2026-12-06</td>
+        <td>评测</td>
+        <td>通用榜单与真实任务指标经常脱节；争议在于公开 benchmark 是否足以代表产品质量。</td>
+        <td>保留少量通用基准做回归，但上线决策以任务集通过率、成本、延迟为准。</td>
+      </tr>
+      <tr>
+        <td>2026-12-06</td>
+        <td>VLM后训练</td>
+        <td>观点：VLM 的能力瓶颈越来越来自数据对齐与评测，而不只是视觉编码器规模。争议：通用 VLM 指令微调是否会损伤细粒度视觉感知。</td>
+        <td>做 VLM 微调时保留纯视觉/OCR/图表子集回归，避免通用对话数据冲掉感知能力。</td>
+      </tr>
+      <!-- VIEW_LOG_ROWS -->
+    </tbody>
+  </table>
+  </div>
+</section>
+
 <!-- 04 · Serving 服务栈 -->
 <section>
   <h2>Serving 服务栈</h2>
