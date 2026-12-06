@@ -30,7 +30,7 @@ Loads SmolLM2-135M (135M parameters, 4-bit quantized) and lets you:
 
 This demo uses the **DPO-aligned** SmolLM2-135M. To train it yourself:
 
-1. Run the [Colab Notebook](../foundry-demo.ipynb)
+1. Run the [Colab Notebook](https://colab.research.google.com/github/global2023/personal-model-foundry/blob/main/foundry-demo.ipynb)
 2. Pipeline: CPT → SFT → DPO → Eval
 3. Upload your model to HuggingFace Hub
 4. Swap `MODEL_ID` in `app.py` to your model
