@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personal Model Foundry — 课程教程</title>
+<style>
+:root {
+  --bg: #fafafa; --card: #fff; --fg: #111; --muted: #666; --line: #e5e5e5;
+  --accent: #111; --soft: #f5f5f5; --green: #16a34a; --amber: #d97706; --red: #dc2626; --blue: #2563eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#111; --card:#1a1a1a; --fg:#eee; --muted:#999; --line:#333; --accent:#eee; --soft:#1a1a1a; --green:#4ade80; --amber:#fbbf24; --red:#f87171; --blue:#60a5fa; }
+}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);padding:24px;max-width:980px;margin:0 auto}
+a{color:var(--accent)} a:hover{text-decoration:none}
+h1{font-size:28px;font-weight:500;margin:0 0 8px}
+h2{font-size:20px;font-weight:500;margin:0 0 12px}
+h3{font-size:15px;font-weight:600;margin:16px 0 8px}
+p{margin:0 0 12px;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px;margin:0 0 16px}
+code,pre{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+code{background:var(--soft);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;margin:10px 0 14px;white-space:pre-wrap}
+ul,ol{margin:0 0 12px;padding-left:20px;color:var(--muted)}
+li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+.table-wrap{overflow-x:auto}
+.note{font-size:13px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:10px 0}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted)}
+.top{margin-bottom:20px}
+.top .meta{color:var(--muted);font-size:14px}
+.lesson-num{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.check{list-style:none;padding-left:0}
+.check li::before{content:"[ ] ";color:var(--muted);font-family:ui-monospace,monospace}
+.warn{border-left:3px solid var(--amber);padding-left:12px}
+.ok{border-left:3px solid var(--green);padding-left:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="meta"><a href="/model">← Personal Model Foundry</a> · 课程教程</p>
+  <h1>从 0 到可部署模型：Colab 实战课程</h1>
+  <p>基于 <code>foundry-demo.ipynb</code> 的完整教学版。目标不是刷榜，而是把 CPT → SFT → DPO → Eval 的真实流程跑通、看懂、能改成自己的项目。</p>
+  <p>
+    <a class="badge" href="https://colab.research.google.com/github/global2023/personal-model-foundry/blob/main/foundry-demo.ipynb">打开 Colab Notebook</a>
+    <a class="badge" href="http://192.168.0.172/dl?path=/home/opencode/portal/foundry-demo.ipynb">下载 .ipynb</a>
+  </p>
+</div>
+<section>
+  <h2>课程总览</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>课时</th><th>内容</th><th>你会得到什么</th><th>预计时间</th></tr></thead>
+    <tbody>
+      <tr><td>L0</td><td>环境与硬件</td><td>Colab T4 运行环境、依赖版本</td><td>5 分钟</td></tr>
+      <tr><td>L1</td><td>基座模型加载</td><td>4-bit 量化 + LoRA 可训练模型</td><td>5 分钟</td></tr>
+      <tr><td>L2</td><td>数据</td><td>可训练的文本数据集（CPT）与指令数据（SFT）</td><td>10 分钟</td></tr>
+      <tr><td>L3</td><td>CPT 继续预训练</td><td>领域分布适配后的模型</td><td>10-20 分钟</td></tr>
+      <tr><td>L4</td><td>SFT 监督微调</td><td>能按指令回答的模型</td><td>10 分钟</td></tr>
+      <tr><td>L5</td><td>DPO 偏好对齐</td><td>对“更好回答”有偏好的模型</td><td>10 分钟</td></tr>
+      <tr><td>L6</td><td>评测与对比</td><td>可重复的质量判断</td><td>5 分钟</td></tr>
+      <tr><td>L7</td><td>保存与部署</td><td>不丢模型，可复用/可发布</td><td>5 分钟</td></tr>
+      <tr><td>L8</td><td>商业化路径</td><td>从 demo 到产品的最小路线</td><td>阅读 10 分钟</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="note warn"><b>前提</b>：Colab 免费 GPU 会断开，断开后本地文件丢失。训练中途就保存到 Google Drive 或 HuggingFace Hub。</div>
+</section>
+
+<section>
+  <div class="lesson-num">Lesson 0</div>
+  <h2>环境与硬件</h2>
+  <h3>你需要什么</h3>
+  <ul>
+    <li>Google 账号（用 Colab）</li>
+    <li>Colab Runtime 选择 <b>T4 GPU</b></li>
+    <li>可选：HuggingFace 账号（上传模型/数据集）</li>
+    <li>可选：Google Drive（保存 checkpoint）</li>
+  </ul>
+  <h3>为什么选 SmolLM2-135M</h3>
+  <ul>
+    <li>参数小（135M），T4 上 QLoRA 训练速度快。</li>
+    <li>适合学习流程，不适合追求大模型通用能力。</li>
+    <li>同一套流程可换成 1B/3B/7B 模型（需要更大 GPU/更长时间）。</li>
+  </ul>
+  <h3>关键依赖</h3>
+  <pre>trl（训练器） + transformers（模型） + peft（LoRA） + bitsandbytes（4-bit） + datasets（数据）</pre>
+  <p class="note ok">Notebook 里已固定版本范围：<code>trl>=0.15,&lt;0.20</code>，避免 API 漂移导致报错。</p>
+</section>
+<section>
+  <div class="lesson-num">Lesson 1</div>
+  <h2>加载基座模型（4-bit + LoRA）</h2>
+  <h3>目标</h3>
+  <p>把 135M 模型以 4-bit 方式加载到 T4，并挂上 LoRA 适配器，只训练少量参数。</p>
+  <h3>核心概念</h3>
+  <ul>
+    <li><b>4-bit 量化</b>：把权重压到 4-bit 存储，显存占用大幅下降。</li>
+    <li><b>LoRA</b>：冻结原模型权重，只训练小矩阵（adapter）。</li>
+    <li><b>QLoRA</b>：4-bit 量化 + LoRA，是消费级/免费 GPU 上最实用的微调方式。</li>
+  </ul>
+  <h3>关键代码（理解版）</h3>
+  <pre>bnb_config = BitsAndBytesConfig(load_in_4bit=True, ...)
+model = AutoModelForCausalLM.from_pretrained(MODEL_ID, quantization_config=bnb_config)
+model = prepare_model_for_kbit_training(model)
+model = get_peft_model(model, lora_config)</pre>
+  <h3>常见坑</h3>
+  <ul>
+    <li><b>RuntimeError: does not require grad</b>：4-bit + gradient checkpointing 时要启用输入梯度（notebook 已处理）。</li>
+    <li><b>OOM</b>：减小 <code>max_length</code>、batch size、LoRA rank。</li>
+    <li><b>模型下载慢</b>：HuggingFace 首次下载需要时间，正常。</li>
+  </ul>
+</section>
+
+<section>
+  <div class="lesson-num">Lesson 2</div>
+  <h2>数据：CPT 数据与 SFT 数据</h2>
+  <h3>CPT 数据（继续预训练）</h3>
+  <p>CPT 用“原始文本”继续训练，让模型适应目标领域的语言分布。demo 使用 <code>codelion/sutra-10B</code> 的一小部分（流式读取 2000 条）。</p>
+  <pre>stream = load_dataset("codelion/sutra-10B", split="train", streaming=True)
+# 取少量样本做 demo
+cpt_dataset = Dataset.from_list(samples)</pre>
+  <div class="note warn"><b>注意</b>：dataset 没有 <code>sutra-100M</code> 这个 config，使用默认 config 即可。demo 只取 2000 条跑通流程；真实训练要更大、更干净的数据。</div>
+
+  <h3>SFT 数据（指令微调）</h3>
+  <p>SFT 用“指令 → 回复”对，让模型学会按指令回答。demo 用少量种子指令生成示例数据；生产环境应替换为真实数据集。</p>
+  <pre>{"text": "User: What is machine learning?\nAssistant: ..."}</pre>
+
+  <h3>数据质量清单</h3>
+  <ul class="check">
+    <li>去重（完全重复/近重复）</li>
+    <li>过滤空文本、乱码、模板噪声</li>
+    <li>指令与回复语言一致</li>
+    <li>回复事实可核查（至少抽样检查）</li>
+    <li>训练/验证集分离（避免泄漏）</li>
+  </ul>
+</section>
+<section>
+  <div class="lesson-num">Lesson 3</div>
+  <h2>CPT：继续预训练</h2>
+  <h3>目标</h3>
+  <p>在目标领域文本上继续训练基座模型，让它更“习惯”这个领域的词汇和表达。</p>
+  <h3>什么时候值得做 CPT</h3>
+  <ul>
+    <li>有大量领域文本（文档、代码库、日志、知识库），且通用模型不熟悉这些表达。</li>
+    <li>目标是领域适配，不只是换回答风格。</li>
+  </ul>
+  <h3>什么时候可以跳过</h3>
+  <ul>
+    <li>数据量小（几百条）——直接 SFT 更划算。</li>
+    <li>只是想要“按某种格式回答”——SFT 通常够。</li>
+  </ul>
+  <h3>关键参数（demo）</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>参数</th><th>demo 值</th><th>含义</th></tr></thead>
+    <tbody>
+      <tr><td><code>max_steps</code></td><td>60</td><td>训练步数；demo 取小值快速跑通</td></tr>
+      <tr><td><code>learning_rate</code></td><td>2e-4</td><td>LoRA 训练常用范围；太大不稳，太小学不到</td></tr>
+      <tr><td><code>max_length</code></td><td>512</td><td>单条样本最大 token 长度</td></tr>
+      <tr><td><code>batch_size × grad_accum</code></td><td>2×4</td><td>有效 batch size = 8</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>观察什么</h3>
+  <ul>
+    <li><b>train_loss 下降</b>：说明在学。</li>
+    <li><b>loss 不下降/抖动大</b>：检查学习率、数据、是否真的在训练 LoRA 参数。</li>
+    <li><b>loss 很快到 0</b>：数据太小或重复，可能过拟合。</li>
+  </ul>
+</section>
+
+<section>
+  <div class="lesson-num">Lesson 4</div>
+  <h2>SFT：监督微调</h2>
+  <h3>目标</h3>
+  <p>让模型学会“看到指令 → 给出有用回复”的格式和行为。</p>
+  <h3>核心概念</h3>
+  <ul>
+    <li>SFT 学的是示范答案的分布：你给什么样的回复，它就学什么样的回复。</li>
+    <li>数据一致性很重要：同类问题的回答风格要一致。</li>
+    <li>小而精通常优于大而乱（LIMA 思路）。</li>
+  </ul>
+  <h3>demo 的简化</h3>
+  <p>Notebook 用模型自己生成回复构造 SFT 样本，只是为了跑通流程。真实项目应使用人工编写或高质量审核过的指令数据。</p>
+  <h3>生产建议</h3>
+  <ul>
+    <li>先做 50-200 条高质量种子数据，人工检查。</li>
+    <li>用固定评测集看“指令遵循率、格式正确率、事实错误率”。</li>
+    <li>再扩量，不要一开始就上万条脏数据。</li>
+  </ul>
+</section>
+<section>
+  <div class="lesson-num">Lesson 5</div>
+  <h2>DPO：偏好对齐</h2>
+  <h3>目标</h3>
+  <p>让模型在两个回答里更偏向“更好的那个”，而不只是模仿单一示范。</p>
+  <h3>数据格式</h3>
+  <pre>{
+  "prompt": "User: ...\nAssistant:",
+  "chosen": "更好的回答",
+  "rejected": "较差的回答"
+}</pre>
+  <h3>demo 的简化（重要）</h3>
+  <div class="note warn"><b>demo 用截断文本作为 rejected，仅用于演示流程。</b>真实 DPO 需要同一 prompt 下有意义的好坏对比（更正确 vs 更错误、更有用 vs 更空泛、更安全 vs 有风险）。差的偏好对会训练出错误偏好。</div>
+  <h3>何时值得做 DPO</h3>
+  <ul>
+    <li>SFT 基线已经可用，但存在明显风格/质量偏好问题（太啰嗦、不拒答、格式不稳）。</li>
+    <li>你有可靠偏好数据（人工标注或严格规则生成）。</li>
+  </ul>
+  <h3>何时先别做</h3>
+  <ul>
+    <li>SFT 还没做好。</li>
+    <li>没有可靠偏好数据。</li>
+    <li>评测集没准备好，无法判断 DPO 是否真的变好。</li>
+  </ul>
+</section>
+
+<section>
+  <div class="lesson-num">Lesson 6</div>
+  <h2>评测与对比</h2>
+  <h3>原则</h3>
+  <p>没有评测的训练只是“感觉变了”。最少要有固定测试集，能重复跑。</p>
+  <h3>三层评测</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>层级</th><th>方法</th><th>看什么</th></tr></thead>
+    <tbody>
+      <tr><td>冒烟测试</td><td>5-20 条固定问题</td><td>模型是否崩、是否胡言乱语、格式是否正常</td></tr>
+      <tr><td>任务评测</td><td>50-500 条任务集</td><td>目标任务准确率、拒答率、格式正确率</td></tr>
+      <tr><td>回归基准</td><td>MMLU/HellaSwag 等</td><td>通用能力是否明显退化</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>记录格式（建议）</h3>
+  <pre>日期 | 模型 | 数据版本 | 配置 | 任务通过率 | 备注
+2026-12-06 | smollm2-135m-dpo | demo-v1 | r=8,lr=2e-4,steps=60 | 12/20 | 流程跑通</pre>
+  <p class="note">对比时只改一个变量（数据/学习率/步数/阶段），否则不知道是哪一步带来的变化。</p>
+</section>
+<section>
+  <div class="lesson-num">Lesson 7</div>
+  <h2>保存、部署与防丢失</h2>
+  <h3>必须做</h3>
+  <ul>
+    <li>训练完立即保存到 Google Drive 或 HuggingFace Hub。</li>
+    <li>保存 adapter（LoRA）和 tokenizer。</li>
+    <li>记录训练配置（模型、数据、步数、学习率、日期）。</li>
+  </ul>
+  <h3>部署路径</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>路径</th><th>适合场景</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td>HuggingFace Space</td><td>公开 demo / 获客</td><td>Gradio + `app.py`，ZeroGPU 或 CPU</td></tr>
+      <tr><td>本地 Ollama/llama.cpp</td><td>私有部署</td><td>合并 LoRA 或导出 GGUF，用 Ollama/llama.cpp 服务</td></tr>
+      <tr><td>API 网关</td><td>产品集成</td><td>LiteLLM/vLLM 提供 OpenAI 兼容接口</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>从 demo 到可用模型的升级清单</h3>
+  <ul class="check">
+    <li>换真实领域数据（不是 2000 条 demo 样本）</li>
+    <li>建立固定评测集（至少 100 条）</li>
+    <li>做 SFT 基线并记录指标</li>
+    <li>只在有真实偏好数据时加 DPO</li>
+    <li>做回归测试（新版本不比旧版本差）</li>
+    <li>保存模型版本和数据版本</li>
+  </ul>
+</section>
+
+<section>
+  <div class="lesson-num">Lesson 8</div>
+  <h2>商业化路径（Personal Model Commercialization）</h2>
+  <h3>定位</h3>
+  <p>不卖“通用大模型”，卖“针对具体业务的私有小模型 + 部署 + 迭代”。</p>
+  <h3>最小产品包</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>层级</th><th>交付物</th><th>定价参考</th></tr></thead>
+    <tbody>
+      <tr><td>免费入口</td><td>Colab demo + landing page + 公开 Space</td><td>$0（获客）</td></tr>
+      <tr><td>MVP</td><td>定制数据 + 微调模型 + API</td><td>$5-20/月 或一次性 $200-2000</td></tr>
+      <tr><td>私有部署</td><td>本地/私有云部署 + 数据管道 + 更新</td><td>$5k-50k 项目制</td></tr>
+      <tr><td>持续服务</td><td>监控、评测、数据回流、版本迭代</td><td>月费/维护费</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>获客漏斗</h3>
+  <ol>
+    <li><b>公开 demo</b>：Colab notebook + HF Space，让用户亲手跑通。</li>
+    <li><b>落地页</b>：说明能解决什么问题、价格、联系方式。</li>
+    <li><b>试点</b>：用客户自己的 100-1000 条数据做一个小模型。</li>
+    <li><b>付费</b>：按 API/部署/维护收费。</li>
+  </ol>
+  <h3>交付时必须说清楚</h3>
+  <ul>
+    <li>模型能力边界（能做什么、不能做什么）。</li>
+    <li>数据来源与隐私（数据是否出本地、是否用于训练）。</li>
+    <li>评测指标（不是“感觉更好”，而是通过率/延迟/成本）。</li>
+    <li>版本与回滚（新模型更差时能退回）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>实操检查表</h2>
+  <ul class="check">
+    <li>Colab T4 运行时已开启</li>
+    <li>notebook 从最新 GitHub 版本打开</li>
+    <li>依赖安装无致命错误</li>
+    <li>CPT loss 正常下降</li>
+    <li>SFT 产出可读回复</li>
+    <li>DPO 训练完成（demo 偏好对仅用于流程）</li>
+    <li>评测结果已记录</li>
+    <li>模型已保存到 Drive 或 HuggingFace Hub</li>
+    <li>落地页/Space 链接可访问</li>
+  </ul>
+</section>
+
+<p class="note">本课程对应仓库：<a href="https://github.com/global2023/personal-model-foundry">github.com/global2023/personal-model-foundry</a>。页面：<a href="/model">Foundry 指南</a>。</p>
+</body>
+</html>
